@@ -1,13 +1,14 @@
 # 工具
 
 vscode IDE可以安装 nelfe-toolkits。
-1、支持 redux 文件的 snippets
-2、可以按 cmd + ctrl + a，然后根据提示创建 action。
-3、持续添加中...
+
+* 1、支持 redux 文件的 snippets
+* 2、可以按 cmd + ctrl + a，然后根据提示创建 action。
+* 3、持续添加中...
 
 # 代码规范
 
-## action type
+## 1、action type
 
 简单的 action type 可以增加至 enum BasicTypes。复杂的 action type 可以增加到 enum FetchTypes。所有的 action type 可以在 Types 中获取：
 
@@ -74,19 +75,15 @@ const actions = {
 
 ### thunkAction
 
-thunkAction 的返回类型请使用 ThunkAction 来声明。dispatch 已经拥有类型。getState 请使用四个已经定义好的 getState 类型。
+thunkAction 的返回类型请使用 ThunkAction 来声明。dispatch 已经拥有类型。getState 请使用已经定义好的 GetState 类型。
 
 ```typescript
 const actions = {
-  putUdf: API.ideFunction.putUdfByUdfId.createFetchAction(Types.putUdf),
-  updateFunc(params: API.ideFunction.putUdfByUdfId.Params): ThunkAction {
-    return async (dispatch, getState: GetIDEState) => {
+  putUdf: some action,
+  updateFunc(params: Params): ThunkAction {
+    return async (dispatch, getState: GetState) => {
       // 此处可以拿到 result 的类型为 putUdf 这个接口的返回类型
       const result = await dispatch(actions.putUdf(params));
-
-      // const state = getState();
-      dispatch(actions.changeDialogVisible(false));
-      dispatch(actions.loadDetailFuncInfo(params.udfId));
     };
   },
 }
@@ -95,13 +92,12 @@ ThunkAction 返回Promise：
 
 ```typescript
 const actions = {
-  updateFunc(params: API.ideFunction.putUdfByUdfId.Params): ThunkAction<defs.XX> {
-    return async (dispatch, getState: GetIDEState) => {
+  updateFunc(params: Params): ThunkAction<Response> {
+    return async (dispatch, getState: GetState) => {
       // 此处可以拿到 result 的类型为 putUdf 这个接口的返回类型
       const result = await dispatch(actions.putUdf(params));
 
       // const state = getState();
-      dispatch(actions.changeDialogVisible(false));
       // 返回这个Promise，供view中使用
       return dispatch(actions.loadDetailFuncInfo(params.udfId));
     };
@@ -113,37 +109,11 @@ this.props.updateFunc.then(data => {
 })
 ```
 
-ThunkAction 中创建action
-
-```typescript
-// bad: 在 Thunk 中创建的 action，没有在 actions 中声明创建，这样拿到的 action 类型
-// 集中便不会包含 Thunk 中创建的 action 类型。那么在对应的 reducer 中拿到的 payload 也是没有类型的。
-const actions = {
-  updateFunc(params: API.ideFunction.putUdfByUdfId.Params): ThunkAction {
-    return async (dispatch, getState: GetIDEState) => {
-      // 此处可以拿到 result 的类型为 putUdf 这个接口的返回类型
-      return await dispatch(API.ideFunction.putUdfByUdfId.createAction(Types.updateFunc)(params));
-    };
-  },
-}
-
-// good
-const actions = {
-  updateFuncAPI: API.ideFunction.putUdfByUdfId.createAction(Types.updateFunc),
-  updateFunc(params: API.ideFunction.putUdfByUdfId.Params): ThunkAction {
-    return async (dispatch, getState: GetIDEState) => {
-      // 此处可以拿到 result 的类型为 putUdf 这个接口的返回类型
-      return await dispatch(actions.updateFuncAPI(params));
-    };
-  },
-}
-```
-
 ## 3、InitialState
 
-1、复杂的属性可以尽量写些注释，方便调用的时候可以辨识。
-2、接口返回类型如果要处理 loading、error。请使用 AsyncTuple。使用 API 中的 init 一方面提供了类型，一方面提供了接口的初始值，该初始值可以防止复杂对象后端返回 undefined
-3、InitialState里不要有各种loading、error字段，代码阅读者无法区分这是哪个请求的loading或者error。建议都使用AsyncTuple来做。
+* 1、复杂的属性可以尽量写些注释，方便调用的时候可以辨识。
+* 2、接口返回类型如果要处理 loading、error。请使用 AsyncTuple。使用 API 中的 init 一方面提供了类型，一方面提供了接口的初始值，该初始值可以防止复杂对象后端返回 undefined
+* 3、InitialState里不要有各种loading、error字段，代码阅读者无法区分这是哪个请求的loading或者error。建议都使用AsyncTuple来做。
 
 ```typescript
 class InitialState {
